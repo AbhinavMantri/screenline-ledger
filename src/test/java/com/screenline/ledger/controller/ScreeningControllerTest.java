@@ -1,5 +1,7 @@
 package com.screenline.ledger.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -7,7 +9,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,6 +22,9 @@ class ScreeningControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Test
     void returnsBestMatchDecisionAndAmountReasonCode() throws Exception {
@@ -54,5 +62,42 @@ class ScreeningControllerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    void storesScreeningAndReturnsItFromHistoryAndDetailEndpoints() throws Exception {
+        mockMvc.perform(post("/api/v1/screen")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Asterion Harbor Holdings","amount":1234.56,"currency":"USD"}
+                                """))
+                .andExpect(status().isOk());
+
+        String history = mockMvc.perform(get("/api/v1/screenings"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        JsonNode latest = objectMapper.readTree(history).get(0);
+        String id = latest.get("id").asText();
+
+        assertEquals("asterion harbor holdings", latest.get("screenedName").asText());
+        assertTrue(latest.hasNonNull("createdAt"));
+        assertEquals("REVIEW", latest.get("decision").asText());
+        assertEquals("MEDIUM_AMOUNT", latest.get("reasonCodes").get(0).asText());
+        mockMvc.perform(get("/api/v1/screenings/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.amount").value(1234.56))
+                .andExpect(jsonPath("$.currency").value("USD"));
+    }
+
+    @Test
+    void returnsJsonNotFoundForUnknownScreeningId() throws Exception {
+        mockMvc.perform(get("/api/v1/screenings/{id}", "00000000-0000-0000-0000-000000000000"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value(
+                        "Screening not found: 00000000-0000-0000-0000-000000000000"));
     }
 }

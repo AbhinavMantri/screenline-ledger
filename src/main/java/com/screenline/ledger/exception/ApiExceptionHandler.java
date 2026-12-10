@@ -35,6 +35,12 @@ public class ApiExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
+    @ExceptionHandler(ScreeningNotFoundException.class)
+    public ResponseEntity<ApiError> handleScreeningNotFound(
+            ScreeningNotFoundException exception, HttpServletRequest request) {
+        return error(HttpStatus.NOT_FOUND, exception.getMessage(), request);
+    }
+
     private static ResponseEntity<ApiError> error(
             HttpStatus status, String message, HttpServletRequest request) {
         ApiError body = new ApiError(

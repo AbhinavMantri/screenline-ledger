@@ -45,6 +45,13 @@ The highest-scoring entry determines the decision. Equal scores are resolved by 
 
 Transaction amount does not affect the decision. It adds one reason code: `LOW_AMOUNT` below 1,000; `MEDIUM_AMOUNT` from 1,000 to below 10,000; `HIGH_AMOUNT` at 10,000 and above.
 
+## Audit history
+
+- `GET /api/v1/screenings` returns the latest 50 records, newest first.
+- `GET /api/v1/screenings/{id}` returns one record or a JSON 404 error.
+
+Each record is stored in memory for the lifetime of the application process.
+
 ## Tests
 
 ```shell
