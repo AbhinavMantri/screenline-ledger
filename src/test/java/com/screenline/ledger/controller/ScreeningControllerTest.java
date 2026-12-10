@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -39,6 +40,31 @@ class ScreeningControllerTest {
                 .andExpect(jsonPath("$.similarity").value(1.0))
                 .andExpect(jsonPath("$.reasonCodes[0]").value("MEDIUM_AMOUNT"))
                 .andExpect(jsonPath("$.screenedName").value("asterion harbor holdings ltd"));
+    }
+
+    @Test
+    void roundsSimilarityToTwoDecimalsForASingleCharacterSubstitution() throws Exception {
+        mockMvc.perform(post("/api/v1/screen")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Asterion Harbor Holdings, Lxd.","amount":100,"currency":"USD"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.decision").value("BLOCK"))
+                .andExpect(jsonPath("$.bestMatchId").value("WL-001"))
+                .andExpect(jsonPath("$.similarity").value(0.96));
+    }
+
+    @Test
+    void returnsNullBestMatchIdWhenNoWatchlistEntryMeetsCandidateThreshold() throws Exception {
+        mockMvc.perform(post("/api/v1/screen")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"zzzzzzzzzzzzzzzzzzzzzzzz","amount":100,"currency":"USD"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.decision").value("CLEAR"))
+                .andExpect(jsonPath("$.bestMatchId").value(nullValue()));
     }
 
     @Test

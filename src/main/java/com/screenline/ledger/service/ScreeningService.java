@@ -18,6 +18,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -84,10 +86,16 @@ public class ScreeningService {
         // Keep logs free of counterparty names.
         LOGGER.info("Screening completed id={} decision={}", record.id(), record.decision());
 
+        String bestMatchId = decision == ScreeningDecision.CLEAR
+                ? null
+                : bestMatch.entry().id();
+
         return new ScreenResponse(
                 decision.name(),
-                bestMatch.entry().id(),
-                bestMatch.similarity(),
+                bestMatchId,
+                BigDecimal.valueOf(bestMatch.similarity())
+                        .setScale(2, RoundingMode.HALF_UP)
+                        .doubleValue(),
                 reasonCodes,
                 screenedName);
     }
