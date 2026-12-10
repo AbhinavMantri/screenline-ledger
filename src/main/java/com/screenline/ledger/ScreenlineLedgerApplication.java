@@ -1,4 +1,4 @@
-﻿package com.screenline.ledger;
+package com.screenline.ledger;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -6,7 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class ScreenlineLedgerApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(ScreenlineLedgerApplication.class, args);
-    }
+	public static void main(String[] args) {
+		SpringApplication.run(ScreenlineLedgerApplication.class, args);
+	}
+
 }
