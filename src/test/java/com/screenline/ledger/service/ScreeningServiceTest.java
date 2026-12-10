@@ -6,6 +6,7 @@ import com.screenline.ledger.exception.InvalidScreeningRequestException;
 import com.screenline.ledger.matching.NameNormalizer;
 import com.screenline.ledger.matching.NormalizedLevenshteinSimilarity;
 import com.screenline.ledger.model.WatchlistEntry;
+import com.screenline.ledger.narrative.FakeNarrativeGenerator;
 import com.screenline.ledger.repository.InMemoryScreeningRepository;
 import com.screenline.ledger.repository.WatchlistRepository;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,7 @@ class ScreeningServiceTest {
         return new ScreeningService(
                 watchlist,
                 new InMemoryScreeningRepository(),
+                new FakeNarrativeGenerator(),
                 new NameNormalizer(),
                 new NormalizedLevenshteinSimilarity());
     }

@@ -52,6 +52,8 @@ Transaction amount does not affect the decision. It adds one reason code: `LOW_A
 
 Each record is stored in memory for the lifetime of the application process.
 
+The detail endpoint adds a narrative generated on read from the decision, similarity score, and reason codes. The deterministic fake narrative is not stored in the screening record. To use a real narrative provider, replace `FakeNarrativeGenerator` with another `NarrativeGenerator` implementation; the service and API callers keep the same interface. If a future audit requirement needs the exact generated text preserved, store a narrative snapshot with the record.
+
 ## Tests
 
 ```shell

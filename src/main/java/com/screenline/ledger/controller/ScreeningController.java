@@ -1,5 +1,6 @@
 package com.screenline.ledger.controller;
 
+import com.screenline.ledger.dto.ScreeningDetailResponse;
 import com.screenline.ledger.dto.ScreenRequest;
 import com.screenline.ledger.dto.ScreenResponse;
 import com.screenline.ledger.model.ScreeningRecord;
@@ -36,7 +37,7 @@ public class ScreeningController {
     }
 
     @GetMapping("/screenings/{id}")
-    public ScreeningRecord screeningById(@PathVariable UUID id) {
+    public ScreeningDetailResponse screeningById(@PathVariable UUID id) {
         return screeningService.screeningById(id);
     }
 }

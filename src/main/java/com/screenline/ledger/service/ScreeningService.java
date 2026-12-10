@@ -1,5 +1,6 @@
 package com.screenline.ledger.service;
 
+import com.screenline.ledger.dto.ScreeningDetailResponse;
 import com.screenline.ledger.dto.ScreenRequest;
 import com.screenline.ledger.dto.ScreenResponse;
 import com.screenline.ledger.exception.InvalidScreeningRequestException;
@@ -10,6 +11,7 @@ import com.screenline.ledger.model.AmountReasonCode;
 import com.screenline.ledger.model.ScreeningDecision;
 import com.screenline.ledger.model.ScreeningRecord;
 import com.screenline.ledger.model.WatchlistEntry;
+import com.screenline.ledger.narrative.NarrativeGenerator;
 import com.screenline.ledger.repository.InMemoryScreeningRepository;
 import com.screenline.ledger.repository.WatchlistRepository;
 import org.slf4j.Logger;
@@ -27,16 +29,19 @@ public class ScreeningService {
 
     private final WatchlistRepository watchlistRepository;
     private final InMemoryScreeningRepository screeningRepository;
+    private final NarrativeGenerator narrativeGenerator;
     private final NameNormalizer nameNormalizer;
     private final NormalizedLevenshteinSimilarity similarityCalculator;
 
     public ScreeningService(
             WatchlistRepository watchlistRepository,
             InMemoryScreeningRepository screeningRepository,
+            NarrativeGenerator narrativeGenerator,
             NameNormalizer nameNormalizer,
             NormalizedLevenshteinSimilarity similarityCalculator) {
         this.watchlistRepository = watchlistRepository;
         this.screeningRepository = screeningRepository;
+        this.narrativeGenerator = narrativeGenerator;
         this.nameNormalizer = nameNormalizer;
         this.similarityCalculator = similarityCalculator;
     }
@@ -91,9 +96,22 @@ public class ScreeningService {
         return screeningRepository.findRecent();
     }
 
-    public ScreeningRecord screeningById(UUID id) {
-        return screeningRepository.findById(id)
+    public ScreeningDetailResponse screeningById(UUID id) {
+        ScreeningRecord record = screeningRepository.findById(id)
                 .orElseThrow(() -> new ScreeningNotFoundException(id));
+        // Build the narrative from the saved decision; it is not part of the audit record.
+        String narrative = narrativeGenerator.summarize(record);
+
+        return new ScreeningDetailResponse(
+                record.id(),
+                record.screenedName(),
+                record.decision(),
+                record.similarity(),
+                record.reasonCodes(),
+                record.amount(),
+                record.currency(),
+                record.createdAt(),
+                narrative);
     }
 
     private static boolean isBetterMatch(WatchlistEntry entry, double score, Match currentBest) {

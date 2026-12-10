@@ -89,7 +89,9 @@ class ScreeningControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.amount").value(1234.56))
-                .andExpect(jsonPath("$.currency").value("USD"));
+                .andExpect(jsonPath("$.currency").value("USD"))
+                .andExpect(jsonPath("$.narrative").value(
+                        "Screening resulted in REVIEW with a similarity score of 0.86 and reason codes MEDIUM_AMOUNT."));
     }
 
     @Test
