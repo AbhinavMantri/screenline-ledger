@@ -15,7 +15,7 @@ An offline Spring Boot service for screening counterparty names against a synthe
 
 On Windows, run `mvnw.cmd spring-boot:run`.
 
-## Screen a name
+## Screen a counterparty
 
 Send a request to `POST /api/v1/screen`:
 
@@ -26,6 +26,22 @@ Send a request to `POST /api/v1/screen`:
   "currency": "USD"
 }
 ```
+
+The name and currency must be non-blank. The amount is required and must be zero or greater. Invalid requests return HTTP 400 with a JSON error body.
+
+Example response:
+
+```json
+{
+  "decision": "BLOCK",
+  "bestMatchId": "WL-001",
+  "similarity": 1.0,
+  "reasonCodes": ["MEDIUM_AMOUNT"],
+  "screenedName": "asterion harbor holdings ltd"
+}
+```
+
+## Matching and decisions
 
 The service trims names, collapses whitespace, lowercases with `Locale.ROOT`, and removes punctuation before comparison. It compares the normalized input against every normalized entry in `src/main/resources/watchlist.json`.
 
@@ -48,11 +64,15 @@ Transaction amount does not affect the decision. It adds one reason code: `LOW_A
 ## Audit history
 
 - `GET /api/v1/screenings` returns the latest 50 records, newest first.
-- `GET /api/v1/screenings/{id}` returns one record or a JSON 404 error.
+- `GET /api/v1/screenings/{id}` returns one record with its narrative, or a JSON 404 error.
 
-Each record is stored in memory for the lifetime of the application process.
+Each in-memory record contains its UUID, normalized screened name, decision, similarity, reason codes, amount, currency, and ISO-8601 creation time. Records remain available for the lifetime of the application process. Logs contain only the record ID and decision, not the counterparty name.
 
-The detail endpoint adds a narrative generated on read from the decision, similarity score, and reason codes. The deterministic fake narrative is not stored in the screening record. To use a real narrative provider, replace `FakeNarrativeGenerator` with another `NarrativeGenerator` implementation; the service and API callers keep the same interface. If a future audit requirement needs the exact generated text preserved, store a narrative snapshot with the record.
+Unknown screening IDs return HTTP 404 with a JSON error body.
+
+## Narrative
+
+The detail endpoint generates a fixed-format narrative from the decision, similarity score, and reason codes. `FakeNarrativeGenerator` is deterministic and runs locally; its output is not stored in the screening record. To use a real narrative provider, replace it with another `NarrativeGenerator` implementation. The service and API callers continue to use the same interface. If a future audit requirement needs the exact narrative preserved, store a generated snapshot with the record.
 
 ## Tests
 
@@ -60,4 +80,6 @@ The detail endpoint adds a narrative generated on read from the decision, simila
 ./mvnw clean test
 ```
 
-All fixture data is synthetic. The service and tests make no external calls.
+On Windows, run `mvnw.cmd clean test`.
+
+All watchlist entries are synthetic. The application and tests make no external service or API calls.
