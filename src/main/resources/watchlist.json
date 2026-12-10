@@ -1,0 +1,12 @@
+[
+  { "id": "WL-001", "name": "Asterion Harbor Holdings, Ltd.", "listType": "SANCTIONS" },
+  { "id": "WL-002", "name": "Blue Cedar Import Export LLC", "listType": "SANCTIONS" },
+  { "id": "WL-003", "name": "Cobalt Ridge Maritime Group", "listType": "SANCTIONS" },
+  { "id": "WL-004", "name": "Dawnbridge Energy Partners", "listType": "SANCTIONS" },
+  { "id": "WL-005", "name": "Eastwind Components Corporation", "listType": "SANCTIONS" },
+  { "id": "WL-006", "name": "Farhaven Agricultural Trading", "listType": "SANCTIONS" },
+  { "id": "WL-007", "name": "Granite Shore Finance PLC", "listType": "SANCTIONS" },
+  { "id": "WL-008", "name": "Highvale Industrial Supply GmbH", "listType": "SANCTIONS" },
+  { "id": "WL-009", "name": "Ivory Gate Technology Services", "listType": "SANCTIONS" },
+  { "id": "WL-010", "name": "Juniper Vale Commodities Inc.", "listType": "SANCTIONS" }
+]
